@@ -2147,6 +2147,42 @@
   .chat-typing span:nth-child(2){ animation-delay:.15s; } .chat-typing span:nth-child(3){ animation-delay:.3s; }
   @keyframes chatPunto{ 0%,100%{ opacity:.3; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-3px); } }
   @media (max-width:480px){ .chat-panel{ height:calc(100vh - 120px); } }
+
+  /* ---------- Vista compacta (2 columnas en celular) ---------- */
+  .vista-toggle{ max-width:1240px; margin:14px auto 0; padding:0 20px; display:flex; justify-content:flex-end; align-items:center; gap:8px; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink-soft); }
+  .vista-toggle .vt-label{ margin-right:auto; }
+  .vista-toggle button{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--card); color:var(--olive-900); border-radius:999px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  .vista-toggle button svg{ width:15px; height:15px; }
+  .vista-toggle button.active{ background:var(--olive-900); border-color:var(--olive-900); color:#fff; }
+  .grid.compacta{ grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:14px; }
+  .grid.compacta .lot{ padding:5px; border-radius:16px; }
+  .grid.compacta .lot-media, .grid.compacta .lot-media.ph-empty{ aspect-ratio:4/3; border-radius:12px; }
+  .grid.compacta .lot-media img{ width:100%; height:100%; object-fit:cover; }
+  .grid.compacta .media-tag{ font-size:10.5px; padding:4px 8px; gap:4px; }
+  .grid.compacta .media-tag svg{ width:10px; height:10px; }
+  .grid.compacta .tag-lote{ top:7px; left:7px; }
+  .grid.compacta .tag-status, .grid.compacta .tag-featured{ display:none; }
+  .grid.compacta .tag-photos{ bottom:7px; right:7px; top:auto; left:auto; }
+  .grid.compacta .lot-body{ padding:9px 5px 5px; display:flex; flex-direction:column; flex:1; }
+  .grid.compacta .lot-cat{ font-size:14.5px; line-height:1.2; margin-bottom:7px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.4em; }
+  .grid.compacta .lot-note, .grid.compacta .spec-row + .spec-row{ display:none; }
+  .grid.compacta .lot-specs{ margin-bottom:8px; }
+  .grid.compacta .spec-row{ flex-direction:column; gap:3px; }
+  .grid.compacta .spec-cell{ padding:5px 8px; min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:6px; border-radius:8px; }
+  .grid.compacta .spec-label{ font-size:10px; letter-spacing:.02em; white-space:nowrap; flex-shrink:0; }
+  .lbl-corto{ display:none; }
+  .grid.compacta .lbl-largo{ display:none; }
+  .grid.compacta .lbl-corto{ display:inline; }
+  .grid.compacta .spec-value{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grid.compacta .lot-actions{ margin-top:auto; gap:5px; }
+  .grid.compacta .lot-actions .lot-whatsapp{ flex:1 1 100%; padding:9px 8px; font-size:12.5px; }
+  .grid.compacta .lot-actions .lot-whatsapp-outline{ display:none; }
+  @media (max-width:600px){
+    .grid.compacta{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; padding:0 10px 10px; }
+    .vista-toggle{ padding:0 12px; }
+    .vista-toggle .vt-label{ font-size:12px; }
+    .vista-toggle button{ padding:7px 11px; font-size:12.5px; }
+  }
 </style>
 </head>
 <body>
@@ -2205,6 +2241,11 @@
       <input type="search" id="lotSearch" class="lot-search" placeholder="Buscar por lote o nombre de la herramienta...">
     </div>
     <nav class="filters" id="filters"></nav>
+    <div class="vista-toggle" id="vistaToggle">
+      <span class="vt-label">Ver lotes:</span>
+      <button type="button" data-vista="compacta"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Grilla</button>
+      <button type="button" data-vista="detalle"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="14" height="6" rx="1.5"/><rect x="1" y="9" width="14" height="6" rx="1.5"/></svg>Detalle</button>
+    </div>
     <main class="grid" id="grid">
       <div class="status">Cargando herramientas…</div>
     </main>
@@ -2548,7 +2589,7 @@ function render(){
         <div class="lot-underline"></div>
         <div class="lot-specs">
           <div class="spec-row">
-            <div class="spec-cell"><div class="spec-label">${vendido ? 'Vendido en' : 'Preoferta actual'}</div><div class="spec-value">${t.oferta ? money(t.oferta) : 'Sin preofertas'}</div></div>
+            <div class="spec-cell"><div class="spec-label">${vendido ? 'Vendido en' : '<span class="lbl-largo">Preoferta actual</span><span class="lbl-corto">Oferta</span>'}</div><div class="spec-value">${t.oferta ? money(t.oferta) : '<span class="lbl-largo">Sin preofertas</span><span class="lbl-corto">—</span>'}</div></div>
             ${t.base ? `<div class="spec-cell"><div class="spec-label">Base</div><div class="spec-value">${money(t.base)}</div></div>` : ''}
           </div>
           ${t.oferta && t.ofertante ? `<div class="spec-row">
@@ -2582,6 +2623,22 @@ function render(){
     loadMoreWrap.style.display = 'none';
   }
 }
+
+/* Vista grilla (2 columnas en celular) o detalle; se recuerda en el teléfono */
+let vistaLotes = 'compacta';
+try { vistaLotes = localStorage.getItem('camyVistaHerramientas') || 'compacta'; } catch(e){}
+function aplicarVista(){
+  grid.classList.toggle('compacta', vistaLotes === 'compacta');
+  document.querySelectorAll('#vistaToggle [data-vista]').forEach(b => b.classList.toggle('active', b.dataset.vista === vistaLotes));
+}
+document.getElementById('vistaToggle').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-vista]');
+  if(!b || b.dataset.vista === vistaLotes) return;
+  vistaLotes = b.dataset.vista;
+  try { localStorage.setItem('camyVistaHerramientas', vistaLotes); } catch(e){}
+  aplicarVista();
+});
+aplicarVista();
 
 /* Scroll infinito: carga más lotes solo a medida que el usuario se acerca al final */
 const loadMoreObserver = new IntersectionObserver((entries) => {
