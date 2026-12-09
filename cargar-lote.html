@@ -447,6 +447,10 @@
   .li-meta{ font-size:13px; color:var(--ink-soft); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .li-oferta{ font-size:13px; color:var(--ink); margin-top:3px; }
   .li-oferta b{ color:var(--gold-700); }
+  .li-oferta.grande{ font-size:15px; margin-top:6px; background:#fbf3dc; border-radius:8px; padding:6px 10px; display:inline-block; }
+  .lote-item.con-oferta{ border-left:4px solid var(--gold-600); }
+  .res-ofertas{ color:var(--gold-700); font-weight:700; }
+  @media (max-width:480px){ #modo .tab{ font-size:12.5px; padding:10px 4px; } }
   .li-actions{ flex-shrink:0; display:flex; gap:8px; }
   .li-btn{
     padding:9px 14px;
@@ -510,7 +514,8 @@
     <div class="tabs" id="modo">
       <button type="button" class="tab active" data-modo="nuevo">➕ Cargar nuevo</button>
       <button type="button" class="tab" data-modo="editar">✏️ Editar existente</button>
-      <button type="button" class="tab" data-modo="lista">📋 Todos los lotes</button>
+      <button type="button" class="tab" data-modo="lista">📋 Todos</button>
+      <button type="button" class="tab" data-modo="ofertas">💰 Preofertas</button>
     </div>
 
     <div class="cola" id="colaSubidas"></div>
@@ -732,7 +737,7 @@ function reiniciarCampos(){
   $("videoEditHint").style.display = "none";
   $("loteForm").reset();
 
-  const enLista = modoActual === "lista";
+  const enLista = modoActual === "lista" || modoActual === "ofertas";
   document.body.classList.toggle("modo-lista", enLista);
   $("panelLotes").style.display = enLista ? "" : "none";
   $("loteForm").style.display = enLista ? "none" : "";
@@ -800,10 +805,24 @@ function textoBusquedaLote(l){
 
 function renderLista(){
   const q = sinTildes($("buscarLista").value.trim());
-  const lotes = q ? lotesLista.filter(l => textoBusquedaLote(l).includes(q)) : lotesLista;
-  $("panelResumen").textContent = lotesLista.length
+  const soloOfertas = modoActual === "ofertas";
+  const conOferta = lotesLista.filter(l => Number(l.oferta) > 0);
+  const tabOfertas = document.querySelector('[data-modo="ofertas"]');
+  if (tabOfertas) tabOfertas.textContent = "💰 Preofertas" + (conOferta.length ? " (" + conOferta.length + ")" : "");
+  const base = soloOfertas ? conOferta : lotesLista;
+  const lotes = q ? base.filter(l => textoBusquedaLote(l).includes(q)) : base;
+  if (soloOfertas){
+    const total = conOferta.reduce((t, l) => t + Number(l.oferta), 0);
+    $("panelResumen").innerHTML = conOferta.length
+      ? '<b>' + conOferta.length + ' lote' + (conOferta.length > 1 ? 's' : '') + ' con preoferta</b> de ' + lotesLista.length + ' · Total ofertado: <b>US$ ' + total.toLocaleString("es-UY") + '</b>'
+      : "";
+    if (!lotes.length){
+      $("listaLotes").innerHTML = '<div class="lista-vacia">' + (conOferta.length ? "Ninguna preoferta coincide con la búsqueda." : "Todavía no hay preofertas en " + escHtml(tipoActual) + ".") + '</div>';
+      return;
+    }
+  } else $("panelResumen").innerHTML = (conOferta.length ? '<span class="res-ofertas">💰 ' + conOferta.length + ' con preoferta</span> · ' : '') + escHtml(lotesLista.length
     ? (q ? lotes.length + " de " + lotesLista.length + " lotes" : lotesLista.length + " lote" + (lotesLista.length > 1 ? "s" : "") + " de " + tipoActual.toLowerCase())
-    : "";
+    : "");
   if (!lotes.length){
     $("listaLotes").innerHTML = '<div class="lista-vacia">' + (lotesLista.length ? "Ningún lote coincide con la búsqueda." : "Todavía no hay lotes cargados en " + escHtml(tipoActual) + ".") + '</div>';
     return;
@@ -838,10 +857,10 @@ function renderLista(){
     if (l.video) badges.push('<span class="li-badge gris">🎥 Video</span>');
 
     const oferta = Number(l.oferta) > 0
-      ? '<div class="li-oferta">Oferta: <b>US$ ' + escHtml(l.oferta) + '</b>' + (l.ofertante ? " — " + escHtml(l.ofertante) : "") + '</div>'
+      ? '<div class="li-oferta' + (soloOfertas ? ' grande' : '') + '">💰 Preoferta: <b>US$ ' + escHtml(l.oferta) + '</b>' + (l.ofertante ? " — " + escHtml(l.ofertante) : "") + '</div>'
       : "";
 
-    return '<div class="lote-item">' +
+    return '<div class="lote-item' + (Number(l.oferta) > 0 ? ' con-oferta' : '') + '">' +
       '<div class="li-thumb">' + thumb + '</div>' +
       '<div class="li-body">' +
         '<div class="li-top"><span class="li-num">Lote ' + escHtml(lote) + '</span>' + badges.join("") + '</div>' +
